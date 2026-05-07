@@ -1,3 +1,4 @@
+/** @vitest-environment jsdom */
 import { vi, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
@@ -30,5 +31,5 @@ test('renders IncidentDetail component with work item', async () => {
     </MemoryRouter>
   );
   const heading = await screen.findByText(/Incident Detail - test-123/i);
-  expect(heading).toBeInTheDocument();
+  expect(heading).toBeDefined();
 });
