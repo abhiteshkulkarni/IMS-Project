@@ -128,7 +128,7 @@ func (s *Service) UpdateStateHandler(w http.ResponseWriter, r *http.Request, id 
         return
     }
     // Fetch current work item to get current state
-    wi, err := s.pg.GetWorkItem(id)
+    wi, err := s.GetWorkItemByID(id)
     if err != nil {
         http.Error(w, "work item not found", http.StatusNotFound)
         return
@@ -178,7 +178,7 @@ func (s *Service) SubmitRCAHandler(w http.ResponseWriter, r *http.Request, workI
         log.Printf("warning: could not link RCA to work item: %v", err)
     }
     // Compute MTTR (optional)
-    wi, err := s.pg.GetWorkItem(workItemID)
+    wi, err := s.pg.GetWorkItemByID(workItemID)
     if err == nil && len(wi.SignalIDs) > 0 {
         signals, err := s.mongo.GetSignalsByIDs(r.Context(), wi.SignalIDs[:1])
         if err == nil && len(signals) > 0 {
@@ -195,4 +195,20 @@ func (s *Service) SubmitRCAHandler(w http.ResponseWriter, r *http.Request, workI
 func extractIDFromPath(r *http.Request, prefix string) string {
     path := r.URL.Path
     return path[len(prefix):]
+}
+
+func (s *Service) GetWorkItemHandler(w http.ResponseWriter, r *http.Request, id string) {
+    log.Printf("Fetching work item with ID: %q", id)
+    wi, err := s.pg.GetWorkItemByID(id)
+    if err != nil {
+        log.Printf("Work item %q not found in repository", id)
+        http.Error(w, "work item not found", http.StatusNotFound)
+        return
+    }
+    w.Header().Set("Content-Type", "application/json")
+    json.NewEncoder(w).Encode(wi)
+}
+
+func (s *Service) GetWorkItemByID(id string) (*model.WorkItem, error) {
+    return s.pg.GetWorkItemByID(id)
 }

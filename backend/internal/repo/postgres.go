@@ -32,7 +32,7 @@ func (p *PostgresStore) CreateWorkItem(wi *model.WorkItem) error {
     return nil
 }
 
-func (p *PostgresStore) GetWorkItem(id string) (*model.WorkItem, error) {
+func (p *PostgresStore) GetWorkItemByID(id string) (*model.WorkItem, error) {
     p.mu.RLock()
     defer p.mu.RUnlock()
     wi, ok := p.workItems[id]

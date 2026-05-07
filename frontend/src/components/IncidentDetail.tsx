@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchWorkItem, updateWorkItemState, submitRCA } from '../services/api';
-import { WorkItem, WorkItemState, RCA } from '../types';
+import type { WorkItem, WorkItemState, RCA } from '../types';
 import './IncidentDetail.css';
 
 const IncidentDetail: React.FC = () => {

@@ -72,6 +72,8 @@ func main() {
 
     // HTTP routing (standard lib)
     mux := http.NewServeMux()
+    
+
     mux.HandleFunc("/health", svc.HealthHandler)
     mux.HandleFunc("/ingest", func(w http.ResponseWriter, r *http.Request) {
         if r.Method != http.MethodPost {
@@ -100,14 +102,35 @@ func main() {
 
     // /workitems/{id}/state and /workitems/{id}/rca are handled by a catch‑all
     mux.HandleFunc("/workitems/", func(w http.ResponseWriter, r *http.Request) {
-        // expected: /workitems/{id}/state or /workitems/{id}/rca
-        parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/workitems/"), "/")
-        if len(parts) < 2 {
-            http.NotFound(w, r)
+
+    // remove prefix
+    trimmed := strings.TrimPrefix(r.URL.Path, "/workitems/")
+    parts := strings.Split(strings.Trim(trimmed, "/"), "/")
+
+    // ---------------------------------------
+    // CASE 1: /workitems/{id}
+    // ---------------------------------------
+    if len(parts) == 1 {
+        id := parts[0]
+
+        switch r.Method {
+        case http.MethodGet:
+            svc.GetWorkItemHandler(w, r, id)
+            return
+        default:
+            http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
             return
         }
+    }
+
+    // ---------------------------------------
+    // CASE 2: /workitems/{id}/state OR /rca
+    // ---------------------------------------
+    if len(parts) >= 2 {
         id, action := parts[0], parts[1]
+
         switch action {
+
         case "state":
             if r.Method != http.MethodPost {
                 http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -115,6 +138,7 @@ func main() {
             }
             svc.UpdateStateHandler(w, r, id)
             return
+
         case "rca":
             if r.Method != http.MethodPost {
                 http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -122,10 +146,15 @@ func main() {
             }
             svc.SubmitRCAHandler(w, r, id)
             return
+
         default:
             http.NotFound(w, r)
+            return
         }
-    })
+    }
+
+    http.NotFound(w, r)
+})
 
     srv := &http.Server{Addr: ":8080", Handler: mux}
 
@@ -143,3 +172,5 @@ func main() {
         log.Fatalf("server error: %v", err)
     }
 }
+
+
