@@ -98,7 +98,9 @@ Automatically generate random signals to populate the dashboard:
 
 ```bash
 # Run the signal generator (requires curl and bash)
-scripts/generate_signals.sh &
+scripts/generate_signals.sh  is a manual mock‑data generator meant for testing   
+  the dashboard; it isn’t wired into any Git hook, CI step, or system service, so it won’t run     automatically when an incident occurs. To make it fire automatically you’ll need to add a trigger 
+  yourself—e.g., place a call to the script in an appropriate Git hook (like post‑receive), or schedule it with a cron job or Windows Task Scheduler that runs whenever the incident‑detection process fires.
 # It will continuously send signals for random components.
 # Stop with: kill %1
 ```
