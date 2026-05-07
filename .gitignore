@@ -1,0 +1,33 @@
+# --- Binaries/Executables ---
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+backend/ims-api.exe
+
+# --- Go ---
+vendor/
+backend/go.sum  # Optional: some keep it, but usually ignored if using modules
+*.test
+
+# --- Frontend (React/Vite/Node) ---
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+.eslintcache
+
+# --- IDEs/System ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Environment Secrets ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

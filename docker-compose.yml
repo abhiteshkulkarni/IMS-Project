@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017
+      - POSTGRES_DSN=postgres://ims:secret@postgres:5432/ims_db?sslmode=disable
+      - REDIS_ADDR=redis:6379
+    depends_on:
+      - mongo
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ims
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: ims_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  mongo:
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3080:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  mongodata:
+
